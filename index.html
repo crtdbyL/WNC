@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race Tournament Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c2027;--panel:#262b34;--panel2:#2f3540;--line:#3b4250;--ink:#eef0f2;--mute:#9aa3b2;--red:#d9322e;--gold:#f2c230;--silver:#c3c9d2;--bronze:#c98a52;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#e9ebee;--panel:#fff;--panel2:#f2f4f6;--line:#d3d8df;--ink:#1c2027;--mute:#5d6676;--silver:#7d8591;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{border-bottom:6px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 28px,#fff 28px 56px) 6;background:var(--panel)}
+.bar{max-width:980px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
+.logo{font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--mute);text-decoration:none;font:700 19px 'Barlow Condensed',sans-serif;padding:4px 12px;border-radius:3px}
+nav a:hover{color:var(--ink)}nav a.on{color:#fff;background:var(--red)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:28px 20px 60px}
+h1{font:800 clamp(40px,8vw,76px)/.95 'Barlow Condensed',sans-serif;margin:10px 0 18px}
+h2{font:700 30px 'Barlow Condensed',sans-serif;margin:0 0 14px}
+.intro p{max-width:62ch;font-size:19px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:26px}
+.tile{background:var(--panel);border-left:4px solid var(--red);padding:10px 14px}
+.tile b{display:block;font:800 36px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.tile span{color:var(--mute)}
+details{background:var(--panel);border:1px solid var(--line);margin-bottom:6px;border-radius:4px}
+details[open]{border-color:var(--red)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 14px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--panel2)}
+.pos{font:800 26px 'Barlow Condensed',sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.p1{color:var(--gold)}.p2{color:var(--silver)}.p3{color:var(--bronze)}
+.nm{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.01em}.sub{display:block;color:var(--mute);font:400 14px Barlow}
+.val{font:800 24px 'Barlow Condensed',sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.body{padding:6px 14px 16px;border-top:1px solid var(--line);overflow-x:auto;animation:o .18s ease-out}
+@keyframes o{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.body{animation:none}}
+table{border-collapse:collapse;width:100%;min-width:480px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:14px}
+td.r,th.r{text-align:right}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;margin:12px 0 0}
+dl div{border-left:3px solid var(--line);padding-left:10px}dt{color:var(--mute);font-size:14px}dd{margin:0;font-weight:600}
+.err{background:var(--panel);border-left:4px solid var(--red);padding:16px}
+</style></head><body>
+<header><div class="bar"><div class="logo">Race Tournament</div>
+<nav id="nav"></nav></div></header>
+<main id="app"><p>Loading results…</p></main>
+<script>
+// ====== SETTINGS (edit these) ======
+const CSV_FILE='results.csv', INTRO_FILE='intro.txt', SITE_TITLE='Race Tournament';
+// ===================================
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PAGES=['Home','Drivers','Seasons','Races','Tracks','Cars'];
+let rows=[],introText='';
+
+function parseCSV(t){const out=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')out.push(r);r=[]}
+  else f+=c}
+ if(f!==''||r.length){r.push(f);out.push(r)}
+ const h=out.shift().map(x=>x.trim());return out.map(a=>Object.fromEntries(h.map((k,i)=>[k,(a[i]??'').trim()])))}
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const dt=s=>{const [d,m,y]=s.split('/');return new Date(+y,+m-1,+d)};
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+function prep(raw){return raw.filter(r=>r.Driver).map(r=>{
+ const fin=num(r['Finish Pos']),st=num(r['Start Pos']);
+ return {...r,date:dt(r.Date),fin,st,pts:num(r['Total Points'])||0,
+  win:fin===1,pod:fin!==null&&fin<=3,fl:!!r.FL,
+  pole:st===1&&!/^y/i.test(r['Reverse Grid']),
+  rid:[r.Season,r.Round,r.Race].join('|'),cls:r['Car Class']||'Unclassed'}})}
+
+const group=(arr,fn)=>{const m=new Map;arr.forEach(x=>{const k=fn(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return m};
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0), cnt=(a,f)=>a.filter(f).length;
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'–';
+const sortBy=(a,...fs)=>a.slice().sort((x,y)=>{for(const f of fs){const d=f(y)-f(x);if(d)return d}return 0});
+
+function accordion(items){return items.map((it,i)=>`<details><summary><span class="pos p${i+1}">${it.rank??i+1}</span><span class="nm">${esc(it.title)}<span class="sub">${esc(it.sub||'')}</span></span><span class="val">${esc(it.val)}</span></summary><div class="body">${it.body()}</div></details>`).join('')}
+const table=(heads,rowsA)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${i?'r':''}">${h}</th>`.replace('class="r"',i==0?'':'class="r"')).join('')}</tr></thead><tbody>${rowsA.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'r':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const tableL=(heads,rowsA,left=1)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${i>=left?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${rowsA.map(r=>`<tr>${r.map((c,i)=>`<td class="${i>=left?'r':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const dl=o=>`<dl>${Object.entries(o).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+const topKey=(arr,keyFn,rank,dir=1)=>{const g=[...group(arr,keyFn)];if(!g.length)return null;g.sort((a,b)=>dir*(rank(b[1])-rank(a[1])));return g[0]};
+
+function standings(rs){return sortBy([...group(rs,r=>r.Driver)].map(([d,a])=>({d,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),p:cnt(a,r=>r.pod),n:a.length})),x=>x.pts,x=>x.w,x=>x.p)}
+
+const views={
+Home(){const t=new Set(rows.map(r=>r.Season)).size;
+ return `<section class="intro"><h1>${esc(SITE_TITLE)}</h1>${introText.split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p.trim())}</p>`).join('')}</section>
+ <div class="tiles">${[['Drivers',new Set(rows.map(r=>r.Driver)).size],['Seasons',t],['Races',new Set(rows.map(r=>r.rid)).size],['Tracks',new Set(rows.map(r=>r.Track)).size],['Cars',new Set(rows.map(r=>r.Car)).size]].map(([l,v])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`},
+
+Drivers(){const list=sortBy([...group(rows,r=>r.Driver)].map(([d,a])=>({d,a,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win)})),x=>x.pts,x=>x.w);
+ return `<h2>Drivers</h2>`+accordion(list.map(x=>({title:x.d,sub:`${x.a.length} races`,val:x.pts+' pts',body:()=>{
+  const a=x.a,n=a.length,wins=x.w,pods=cnt(a,r=>r.pod),fls=cnt(a,r=>r.fl);
+  const elig=a.filter(r=>!/^y/i.test(r['Reverse Grid'])),poles=cnt(elig,r=>r.pole);
+  const cars=[...group(a,r=>r.cls)].map(([c,b])=>{const t=topKey(b,r=>r.Car,v=>v.length);return `${c}: ${t[0]} (${t[1].length}×)`}).join('; ');
+  const tr=[...group(a,r=>r.Track)].map(([t,b])=>({t,w:cnt(b,r=>r.win),n:b.length}));
+  const best=tr.slice().sort((p,q)=>q.w-p.w||q.n-p.n)[0],worst=tr.slice().sort((p,q)=>p.w-q.w||q.n-p.n)[0];
+  const cl=[...group(a,r=>r.cls)].map(([c,b])=>({c,f:avg(b.filter(r=>r.fin!==null).map(r=>r.fin)),w:cnt(b,r=>r.win)})).filter(c=>c.f!==null).sort((p,q)=>p.f-q.f);
+  const wr=a.filter(r=>r.win).sort((p,q)=>p.date-q.date),af=avg(a.filter(r=>r.fin!==null).map(r=>r.fin));
+  const ev=r=>`${fmtD(r.date)} – ${r.Track}`;
+  return dl({'Total points':x.pts,'Races':n,'Wins':wins,'Podiums':pods,'Poles':poles,'Fastest laps':fls,
+   'Most used car per class':cars||'–','Best track (most wins)':best?`${best.t} (${best.w} wins)`:'–','Worst track (least wins)':worst?`${worst.t} (${worst.w} wins)`:'–',
+   'Best class':cl[0]?`${cl[0].c} (avg ${cl[0].f.toFixed(1)})`:'–','Worst class':cl.length>1?`${cl.at(-1).c} (avg ${cl.at(-1).f.toFixed(1)})`:'–',
+   'First win':wr.length?ev(wr[0]):'–','Last win':wr.length?ev(wr.at(-1)):'–','Average finish':af?af.toFixed(2):'–','Win rate':pct(wins,n),'Pole rate':pct(poles,elig.length)})}})))},
+
+Seasons(){const g=[...group(rows,r=>r.Season)].map(([s,a])=>({s,a,d:Math.min(...a.map(r=>+r.date))})).sort((p,q)=>q.d-p.d);
+ return `<h2>Seasons</h2>`+accordion(g.map((x,i)=>{const st=standings(x.a);return {rank:g.length-i,title:x.s,sub:`${new Set(x.a.map(r=>r.rid)).size} races · ${st.length} drivers`,val:st[0]?'🏆 '+st[0].d:'',body:()=>tableL(['Pos','Driver','Wins','Podiums','Points'],st.map((r,j)=>[j+1,r.d,r.w,r.p,r.pts]),2).replace(/<th class="">Driver/,'<th>Driver')}}))},
+
+Races(){const g=[...group(rows,r=>r.rid)].map(([k,a])=>({k,a,r:a[0]})).sort((p,q)=>q.r.date-p.r.date||q.r.Race.localeCompare(p.r.Race,undefined,{numeric:true}));
+ return `<h2>Races</h2>`+accordion(g.map(x=>{const w=x.a.find(r=>r.win);return {rank:'',title:`${x.r.Season} · ${x.r.Round} · ${x.r.Race}`,sub:`${x.r['Race Name']} — ${x.r.Track} — ${fmtD(x.r.date)}`,val:w?w.Driver:'',body:()=>{
+  const s=x.a.slice().sort((p,q)=>(p.fin??999)-(q.fin??999));
+  return tableL(['Pos','Driver','Car','Class','Start','FL','Pen.','Pts'],s.map(r=>[r['Finish Pos'],r.Driver,r.Car,r.cls,r['Start Pos'],r.fl?'FL':'',r.Penalties,r['Total Points']]),4).replace(/<th class="r">(Driver|Car|Class)/g,'<th>$1')}}}))},
+
+Tracks(){const g=sortBy([...group(rows,r=>r.Track)].map(([t,a])=>({t,a,n:new Set(a.map(r=>r.rid)).size})),x=>x.n);
+ return `<h2>Tracks</h2>`+accordion(g.map(x=>({title:x.t,sub:'',val:x.n+(x.n==1?' race':' races'),body:()=>{
+  const c=[...group(x.a,r=>r.cls)].map(([k,b])=>[k,new Set(b.map(r=>r.rid)).size]).sort((p,q)=>q[1]-p[1]);
+  return tableL(['Class','Races'],c)}})))},
+
+Cars(){const g=sortBy([...group(rows,r=>r.Car)].map(([c,a])=>({c,a,n:a.length})),x=>x.n);
+ return `<h2>Cars</h2>`+accordion(g.map(x=>({title:x.c,sub:[...new Set(x.a.map(r=>r.cls))].join(', '),val:x.n+' entries',body:()=>dl({'Drivers':new Set(x.a.map(r=>r.Driver)).size,'Races':new Set(x.a.map(r=>r.rid)).size,'Wins':cnt(x.a,r=>r.win),'Poles':cnt(x.a,r=>r.pole),'Fastest laps':cnt(x.a,r=>r.fl),'Podiums':cnt(x.a,r=>r.pod),'Points':sum(x.a,r=>r.pts)})})))}
+};
+
+function route(){const h=(location.hash.slice(1)||'Home');const p=PAGES.find(x=>x.toLowerCase()==h.toLowerCase())||'Home';
+ $('#nav').innerHTML=PAGES.map(x=>`<a href="#${x.toLowerCase()}" class="${x==p?'on':''}">${x}</a>`).join('');
+ $('#app').innerHTML=rows.length?views[p]():'<div class="err">No results found in '+esc(CSV_FILE)+'.</div>';document.title=p+' · '+SITE_TITLE}
+
+(async()=>{try{const bust='?v='+Date.now();
+ const [c,i]=await Promise.all([fetch(CSV_FILE+bust),fetch(INTRO_FILE+bust).catch(()=>null)]);
+ if(!c.ok)throw new Error(CSV_FILE+' returned '+c.status);
+ rows=prep(parseCSV(await c.text()));introText=i&&i.ok?await i.text():'';
+ addEventListener('hashchange',route);route()}
+ catch(e){$('#app').innerHTML='<div class="err">Could not load results: '+esc(e.message)+'. Check that '+esc(CSV_FILE)+' is in the same folder as index.html and that you are viewing the site over http(s), not by opening the file directly.</div>'}})();
+</script></body></html>

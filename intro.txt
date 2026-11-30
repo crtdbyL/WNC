@@ -1,0 +1,3 @@
+Welcome to the tournament hub. Every race, every driver, every lap on record.
+
+Edit this file (intro.txt) to change this text. A blank line starts a new paragraph.
