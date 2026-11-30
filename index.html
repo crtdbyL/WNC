@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080D16">
-<title>Race Tournament Stats</title>
+<title>WNC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Saira+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ h3{font:italic 700 20px 'Saira Condensed';text-transform:uppercase;color:var(--y
 <div id="app"><p class="err">Loading results…</p></div>
 <script>
 // ====== SETTINGS (edit these) ======
-const CSV_FILE='results.csv', INTRO_FILE='intro.txt', SITE_TITLE='Race Tournament';
+const CSV_FILE='results.csv', INTRO_FILE='intro.txt', SITE_TITLE='WNC';
 // ===================================
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), enc=encodeURIComponent;
 const PAGES=['Home','Drivers','Seasons','Races','Tracks','Cars'];
