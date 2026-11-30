@@ -68,6 +68,7 @@ h3{font:italic 700 20px 'Saira Condensed';text-transform:uppercase;color:var(--y
 .card .cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:60px;align-content:flex-start}.card .cl span{background:var(--row);font:italic 700 12px 'Saira Condensed';text-transform:uppercase;padding:2px 10px;transform:skewX(-10deg);letter-spacing:0;color:var(--ink)}
 .err{background:var(--row);border-left:3px solid var(--y);padding:16px;margin:28px 32px}
 .back{display:inline-block;color:var(--mute);text-decoration:none;margin-bottom:10px}.back:hover{color:var(--y)}
+.rdt{min-width:0}.rdt td b{display:block;font:700 18px/1.1 Rajdhani}.rdt td small{display:block;font-size:11px;color:var(--mute);white-space:nowrap}.rdt td.wn b{color:var(--y)}.rdt th,.rdt td{white-space:nowrap}
 </style></head><body>
 <div class="top"><a class="logo" href="#home"><i>/</i><span id="brand"></span></a><nav id="nav"></nav></div>
 <div id="app"><p class="err">Loading results…</p></div>
@@ -126,10 +127,9 @@ Drivers(){const l=driverList();
  +`<div class="wrap"><div class="list" id="dl">${driverRows(l)}</div></div>`},
 
 Seasons(){const g=[...group(rows,r=>r.Season)].map(([s,a])=>({s,a,d:Math.min(...a.map(r=>+r.date))})).sort((p,q)=>q.d-p.d);
- const tbl=rs=>tableL(['Pos','Driver','Wins','Podiums','Poles','Points'],standings(rs).map((r,j)=>[j+1,r.d,r.w,r.p,r.pl,r.pts]),2);
  return hero('Seasons',[[g.length,'Seasons'],[new Set(rows.map(r=>r.rid)).size,'Races'],[new Set(rows.map(r=>r.Driver)).size,'Drivers']])
- +`<div class="wrap"><div class="list">${acc(g.map((x,i)=>{const st=standings(x.a),ch=[...group(x.a,r=>r['Race Name']||'Unnamed')].map(([n,b])=>({n,b,d:Math.min(...b.map(r=>+r.date))})).sort((p,q)=>p.d-q.d);
-  return {rank:g.length-i,title:x.s,sub:`${new Set(x.a.map(r=>r.rid)).size} races · ${ch.length} championship${ch.length>1?'s':''} · ${st.length} drivers`,val:ch.length+(ch.length>1?' championships':' championship'),body:()=>`<h3>Overall</h3>${tbl(x.a)}`+(ch.length>1?ch.map(c=>`<h3>${esc(c.n)}<small>${new Set(c.b.map(r=>r.rid)).size} races</small></h3>${tbl(c.b)}`).join(''):'')}}))}</div></div>`},
+ +`<div class="wrap"><div class="list">${g.map((x,i)=>{const nd=new Set(x.a.map(r=>r.Driver)).size,ch=new Set(x.a.map(r=>r['Race Name']||'Unnamed')).size,t=ch+(ch>1?' championships':' championship');
+  return `<a class="row" href="#season/${enc(x.s)}" style="--c:56px 1fr auto;--w:420px"><span class="rk ${i==0?'r1':''}">${g.length-i}</span><span class="nm"><span>${esc(x.s)}<small>${new Set(x.a.map(r=>r.rid)).size} races · ${nd} drivers</small></span></span><span class="n y">${t}</span></a>`}).join('')}</div></div>`},
 
 Races(){const seasons=[...new Set(rows.slice().sort((a,b)=>a.date-b.date||a.i-b.i).map(r=>r.Season))];
  if(!seasons.includes(F.season))F.season='All';
@@ -169,16 +169,27 @@ function driverProfile(name){const a=rows.filter(r=>r.Driver==name);if(!a.length
   ['First win',wr.length?ev(wr[0]):'–'],['Last win',wr.length?ev(wr.at(-1)):'–'],['Average position',af?af.toFixed(2):'–'],['Win rate',pct(wins,n)],['Pole rate',pct(poles,elig.length)],
   ['Total penalties',pen],['Total point deductions',pen*10,'Penalties × 10']])}</div></div>`}
 
+const standTbl=rs=>tableL(['Pos','Driver','Wins','Podiums','Poles','Points'],standings(rs).map((r,j)=>[j+1,r.d,r.w,r.p,r.pl,r.pts]),2);
+function roundTbl(rs){const rd=[...new Set(rs.slice().sort((p,q)=>p.date-q.date||p.i-q.i).map(r=>r.Round))],cell=new Map;
+ rs.forEach(r=>{const k=r.Driver+'\u0001'+r.Round;if(!cell.has(k))cell.set(k,[]);cell.get(k).push(r)});
+ return `<table class="rdt"><thead><tr><th>Driver</th>${rd.map(x=>`<th class="r" title="${esc(x)}">${esc(x.replace(/^Round\s*/i,'R'))}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>${standings(rs).map(s=>`<tr><td>${esc(s.d)}</td>${rd.map(x=>{const e=(cell.get(s.d+'\u0001'+x)||[]).sort((p,q)=>p.i-q.i);return e.length?`<td class="r${e.some(r=>r.win)?' wn':''}"><b>${sum(e,r=>r.pts)}</b><small>${e.map(r=>r.fin===null?'DNF':'P'+r.fin).join(' / ')}</small></td>`:'<td class="r mu">–</td>'}).join('')}<td class="r"><b>${s.pts}</b></td></tr>`).join('')}</tbody></table>`}
+function seasonPage(s){const a=rows.filter(r=>r.Season==s);if(!a.length)return '<div class="err">Season not found. <a class="back" href="#seasons">Back to seasons</a></div>';
+ const ch=[...group(a,r=>r['Race Name']||'Unnamed')].map(([n,b])=>({n,b,d:Math.min(...b.map(r=>+r.date))})).sort((p,q)=>p.d-q.d),rc=b=>new Set(b.map(r=>r.rid)).size;
+ const sec=(t,b,rd)=>`<h2>${esc(t)}<small>${rc(b)} races</small></h2><div class="list">${standTbl(b)}</div>`+(rd?`<h3>Round by round<small>points scored and finishing position</small></h3><div class="list">${roundTbl(b)}</div>`:'');
+ return hero(s,[[rc(a),'Races'],[ch.length,ch.length>1?'Championships':'Championship'],[new Set(a.map(r=>r.Driver)).size,'Drivers']])
+ +`<div class="wrap"><a class="back" href="#seasons">← All seasons</a>${ch.length>1?sec('Overall',a,false)+ch.map(c=>sec(c.n,c.b,true)).join(''):sec(ch[0].n,a,true)}</div>`}
+
 function trackProfile(t){const a=rows.filter(r=>r.Track==t);if(!a.length)return '<div class="err">Track not found. <a class="back" href="#tracks">Back to tracks</a></div>';
  const cls=[...group(a,r=>r.cls)].map(([c,b])=>({c,b,n:new Set(b.map(r=>r.rid)).size})).sort((p,q)=>q.n-p.n);
  return hero(t,[[new Set(a.map(r=>r.rid)).size,'Races'],[new Set(a.map(r=>r.Driver)).size,'Drivers'],[cls.length,'Classes']],'',t)
  +`<div class="wrap"><a class="back" href="#tracks">← All tracks</a>${cls.map(x=>`<h2>${esc(x.c)}<small>${x.n} race${x.n>1?'s':''}</small></h2><div class="list">${raceGroups(x.b).map(raceRow).join('')}</div>`).join('')}</div>`}
 
 function route(){const [p,arg]=location.hash.slice(1).split('/');const pg=PAGES.find(x=>x.toLowerCase()==(p||'home').toLowerCase());
- $('#nav').innerHTML=PAGES.map(x=>`<a href="#${x.toLowerCase()}" class="${(x==pg||(x=='Drivers'&&p=='driver')||(x=='Tracks'&&p=='track'))?'on':''}">${x}</a>`).join('');
+ $('#nav').innerHTML=PAGES.map(x=>`<a href="#${x.toLowerCase()}" class="${(x==pg||(x=='Drivers'&&p=='driver')||(x=='Tracks'&&p=='track')||(x=='Seasons'&&p=='season'))?'on':''}">${x}</a>`).join('');
  let h,t;
  if(!rows.length)h='<div class="err">No results found in '+esc(CSV_FILE)+'.</div>';
  else if(p=='driver'&&arg){t=decodeURIComponent(arg);h=driverProfile(t)}
+ else if(p=='season'&&arg){t=decodeURIComponent(arg);h=seasonPage(t)}
  else if(p=='track'&&arg){t=decodeURIComponent(arg);h=trackProfile(t)}
  else{h=views[pg||'Home']();t=pg||'Home'}
  $('#app').innerHTML=h;document.title=t+' · '+SITE_TITLE;if(!route.k||route.k!=location.hash)scrollTo(0,0);route.k=location.hash}
