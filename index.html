@@ -3,46 +3,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Race Tournament Stats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1c2027;--panel:#262b34;--panel2:#2f3540;--line:#3b4250;--ink:#eef0f2;--mute:#9aa3b2;--red:#d9322e;--gold:#f2c230;--silver:#c3c9d2;--bronze:#c98a52;color-scheme:dark}
-@media(prefers-color-scheme:light){:root{--bg:#e9ebee;--panel:#fff;--panel2:#f2f4f6;--line:#d3d8df;--ink:#1c2027;--mute:#5d6676;--silver:#7d8591;color-scheme:light}}
+:root{--bg:#07090c;--panel:#0e1318;--panel2:#141b22;--line:#1f2830;--ink:#e6edf1;--mute:#7b8a96;--teal:#14d9bd;--teal2:#0b8f7d;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
-header{border-bottom:6px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 28px,#fff 28px 56px) 6;background:var(--panel)}
-.bar{max-width:980px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
-.logo{font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
-nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{color:var(--mute);text-decoration:none;font:700 19px 'Barlow Condensed',sans-serif;padding:4px 12px;border-radius:3px}
-nav a:hover{color:var(--ink)}nav a.on{color:#fff;background:var(--red)}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-main{max-width:980px;margin:auto;padding:28px 20px 60px}
-h1{font:800 clamp(40px,8vw,76px)/.95 'Barlow Condensed',sans-serif;margin:10px 0 18px}
-h2{font:700 30px 'Barlow Condensed',sans-serif;margin:0 0 14px}
-.intro p{max-width:62ch;font-size:19px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:26px}
-.tile{background:var(--panel);border-left:4px solid var(--red);padding:10px 14px}
-.tile b{display:block;font:800 36px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.tile span{color:var(--mute)}
-details{background:var(--panel);border:1px solid var(--line);margin-bottom:6px;border-radius:4px}
-details[open]{border-color:var(--red)}
-summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 14px}
+body{margin:0;background:radial-gradient(900px 420px at 85% -120px,rgba(20,217,189,.10),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(7,9,12,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:space-between}
+.logo{font:italic 700 26px 'Saira Condensed',sans-serif;letter-spacing:.02em}.logo i{color:var(--teal)}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{color:var(--mute);text-decoration:none;font:600 18px 'Saira Condensed',sans-serif;padding:6px 12px;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+nav a:hover{color:var(--ink)}nav a.on{color:var(--teal);border-color:var(--teal)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:32px 20px 70px}
+h1{font:italic 700 clamp(44px,9vw,88px)/.92 'Saira Condensed',sans-serif;margin:10px 0 20px;letter-spacing:-.01em}
+h2{font:italic 700 34px 'Saira Condensed',sans-serif;margin:0 0 16px}
+h3{font:600 22px 'Saira Condensed',sans-serif;color:var(--teal);margin:20px 0 6px}h3 small{color:var(--mute);font:400 14px Inter;margin-left:8px}
+.intro p{max-width:62ch;font-size:18px;color:#c4cfd6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:28px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.tile b{display:block;font:700 38px 'Saira Condensed',sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}.tile span{color:var(--mute);font-size:14px}
+details{background:var(--panel);border:1px solid var(--line);margin-bottom:6px;border-radius:8px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+details:hover{border-color:var(--teal2);box-shadow:0 0 0 1px rgba(20,217,189,.12)}
+details[open]{border-color:var(--teal)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 16px}
 summary::-webkit-details-marker{display:none}
 summary:hover{background:var(--panel2)}
-.pos{font:800 26px 'Barlow Condensed',sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
-.p1{color:var(--gold)}.p2{color:var(--silver)}.p3{color:var(--bronze)}
-.nm{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.01em}.sub{display:block;color:var(--mute);font:400 14px Barlow}
-.val{font:800 24px 'Barlow Condensed',sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.body{padding:6px 14px 16px;border-top:1px solid var(--line);overflow-x:auto;animation:o .18s ease-out}
+.pos{font:italic 700 26px 'Saira Condensed',sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.p1{color:var(--teal)}.p2{color:var(--ink)}.p3{color:#aab6bf}
+.nm{font:600 22px 'Saira Condensed',sans-serif;letter-spacing:.01em}.sub{display:block;color:var(--mute);font:400 13px Inter}
+.val{font:700 24px 'Saira Condensed',sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.body{padding:4px 16px 16px;border-top:1px solid var(--line);overflow-x:auto;animation:o .18s ease-out}
 @keyframes o{from{opacity:0;transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.body{animation:none}}
+@media(prefers-reduced-motion:reduce){.body{animation:none}*{transition:none!important}}
 table{border-collapse:collapse;width:100%;min-width:480px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500;font-size:13px}
+tbody tr:first-child td:first-child{color:var(--teal);font-weight:700}
 td.r,th.r{text-align:right}
-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;margin:12px 0 0}
-dl div{border-left:3px solid var(--line);padding-left:10px}dt{color:var(--mute);font-size:14px}dd{margin:0;font-weight:600}
-.err{background:var(--panel);border-left:4px solid var(--red);padding:16px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}.k{color:var(--mute)}.k small{display:block;font-size:12px}.kv .v{font:700 20px 'Saira Condensed',sans-serif;text-align:right}
+.err{background:var(--panel);border-left:3px solid var(--teal);padding:16px;border-radius:6px}
 </style></head><body>
-<header><div class="bar"><div class="logo">Race Tournament</div>
+<header><div class="bar"><div class="logo"><i>/</i>Race Tournament</div>
 <nav id="nav"></nav></div></header>
 <main id="app"><p>Loading results…</p></main>
 <script>
@@ -81,10 +83,11 @@ const sortBy=(a,...fs)=>a.slice().sort((x,y)=>{for(const f of fs){const d=f(y)-f
 function accordion(items){return items.map((it,i)=>`<details><summary><span class="pos p${i+1}">${it.rank??i+1}</span><span class="nm">${esc(it.title)}<span class="sub">${esc(it.sub||'')}</span></span><span class="val">${esc(it.val)}</span></summary><div class="body">${it.body()}</div></details>`).join('')}
 const table=(heads,rowsA)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${i?'r':''}">${h}</th>`.replace('class="r"',i==0?'':'class="r"')).join('')}</tr></thead><tbody>${rowsA.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'r':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const tableL=(heads,rowsA,left=1)=>`<table><thead><tr>${heads.map((h,i)=>`<th class="${i>=left?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${rowsA.map(r=>`<tr>${r.map((c,i)=>`<td class="${i>=left?'r':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const kv=a=>a.map(([k,v,sub])=>`<div class="kv"><span class="k">${esc(k)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="v">${esc(v)}</span></div>`).join('');
 const dl=o=>`<dl>${Object.entries(o).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 const topKey=(arr,keyFn,rank,dir=1)=>{const g=[...group(arr,keyFn)];if(!g.length)return null;g.sort((a,b)=>dir*(rank(b[1])-rank(a[1])));return g[0]};
 
-function standings(rs){return sortBy([...group(rs,r=>r.Driver)].map(([d,a])=>({d,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),p:cnt(a,r=>r.pod),n:a.length})),x=>x.pts,x=>x.w,x=>x.p)}
+function standings(rs){return sortBy([...group(rs,r=>r.Driver)].map(([d,a])=>({d,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),p:cnt(a,r=>r.pod),pl:cnt(a,r=>r.pole),n:a.length})),x=>x.pts,x=>x.w,x=>x.p)}
 
 const views={
 Home(){const t=new Set(rows.map(r=>r.Season)).size;
@@ -95,19 +98,25 @@ Drivers(){const list=sortBy([...group(rows,r=>r.Driver)].map(([d,a])=>({d,a,pts:
  return `<h2>Drivers</h2>`+accordion(list.map(x=>({title:x.d,sub:`${x.a.length} races`,val:x.pts+' pts',body:()=>{
   const a=x.a,n=a.length,wins=x.w,pods=cnt(a,r=>r.pod),fls=cnt(a,r=>r.fl);
   const elig=a.filter(r=>!/^y/i.test(r['Reverse Grid'])),poles=cnt(elig,r=>r.pole);
-  const cars=[...group(a,r=>r.cls)].map(([c,b])=>{const t=topKey(b,r=>r.Car,v=>v.length);return `${c}: ${t[0]} (${t[1].length}×)`}).join('; ');
-  const tr=[...group(a,r=>r.Track)].map(([t,b])=>({t,w:cnt(b,r=>r.win),n:b.length}));
-  const best=tr.slice().sort((p,q)=>q.w-p.w||q.n-p.n)[0],worst=tr.slice().sort((p,q)=>p.w-q.w||q.n-p.n)[0];
-  const cl=[...group(a,r=>r.cls)].map(([c,b])=>({c,f:avg(b.filter(r=>r.fin!==null).map(r=>r.fin)),w:cnt(b,r=>r.win)})).filter(c=>c.f!==null).sort((p,q)=>p.f-q.f);
+  const cars=[...group(a,r=>r.cls)].map(([c,b])=>{const t=topKey(b,r=>r.Car,v=>v.length);return [t[0],`${c} (${t[1].length}×)`,'Most used car']});
+  const tr=[...group(a,r=>r.Track)].map(([t,b])=>({t,w:cnt(b,r=>r.win),n:b.length,f:avg(b.filter(r=>r.fin!==null).map(r=>r.fin))})).filter(t=>t.f!==null);
+  const byF=tr.slice().sort((p,q)=>p.f-q.f||q.n-p.n),mostW=tr.slice().sort((p,q)=>q.w-p.w||p.f-q.f)[0];
+  const cl=[...group(a,r=>r.cls)].map(([c,b])=>({c,f:avg(b.filter(r=>r.fin!==null).map(r=>r.fin))})).filter(c=>c.f!==null).sort((p,q)=>p.f-q.f);
   const wr=a.filter(r=>r.win).sort((p,q)=>p.date-q.date),af=avg(a.filter(r=>r.fin!==null).map(r=>r.fin));
-  const ev=r=>`${fmtD(r.date)} – ${r.Track}`;
-  return dl({'Total points':x.pts,'Races':n,'Wins':wins,'Podiums':pods,'Poles':poles,'Fastest laps':fls,
-   'Most used car per class':cars||'–','Best track (most wins)':best?`${best.t} (${best.w} wins)`:'–','Worst track (least wins)':worst?`${worst.t} (${worst.w} wins)`:'–',
-   'Best class':cl[0]?`${cl[0].c} (avg ${cl[0].f.toFixed(1)})`:'–','Worst class':cl.length>1?`${cl.at(-1).c} (avg ${cl.at(-1).f.toFixed(1)})`:'–',
-   'First win':wr.length?ev(wr[0]):'–','Last win':wr.length?ev(wr.at(-1)):'–','Average finish':af?af.toFixed(2):'–','Win rate':pct(wins,n),'Pole rate':pct(poles,elig.length)})}})))},
+  const ev=r=>`${r.Season} - ${r.Round} - ${r.Race}`, tv=t=>t?`${t.t} (avg ${t.f.toFixed(2)})`:'–';
+  return kv([['Total points',x.pts],['Races',n],['Wins',wins],['Podiums',pods],['Poles',poles],['Fastest laps (FL)',fls],...cars,
+   ['Best track',tv(byF[0]),'Lowest average finish'],
+   ['Worst track',tv(byF.length>1?byF.at(-1):null),'Highest average finish'],
+   ['Track with most wins',mostW&&mostW.w?`${mostW.t} (${mostW.w} wins)`:'–'],
+   ['Best class',cl[0]?`${cl[0].c} (avg ${cl[0].f.toFixed(2)})`:'–'],['Worst class',cl.length>1?`${cl.at(-1).c} (avg ${cl.at(-1).f.toFixed(2)})`:'–'],
+   ['First win',wr.length?ev(wr[0]):'–'],['Last win',wr.length?ev(wr.at(-1)):'–'],
+   ['Average finish pos',af?af.toFixed(2):'–'],['Win rate',pct(wins,n)],['Pole rate',pct(poles,elig.length)]])}})))},
 
 Seasons(){const g=[...group(rows,r=>r.Season)].map(([s,a])=>({s,a,d:Math.min(...a.map(r=>+r.date))})).sort((p,q)=>q.d-p.d);
- return `<h2>Seasons</h2>`+accordion(g.map((x,i)=>{const st=standings(x.a);return {rank:g.length-i,title:x.s,sub:`${new Set(x.a.map(r=>r.rid)).size} races · ${st.length} drivers`,val:st[0]?'🏆 '+st[0].d:'',body:()=>tableL(['Pos','Driver','Wins','Podiums','Points'],st.map((r,j)=>[j+1,r.d,r.w,r.p,r.pts]),2).replace(/<th class="">Driver/,'<th>Driver')}}))},
+ const tbl=rs=>tableL(['Pos','Driver','Wins','Podiums','Poles','Points'],standings(rs).map((r,j)=>[j+1,r.d,r.w,r.p,r.pl,r.pts]),2);
+ return `<h2>Seasons</h2>`+accordion(g.map((x,i)=>{const st=standings(x.a),ch=[...group(x.a,r=>r['Race Name']||'Unnamed')].map(([n,b])=>({n,b,d:Math.min(...b.map(r=>+r.date))})).sort((p,q)=>p.d-q.d);
+  return {rank:g.length-i,title:x.s,sub:`${new Set(x.a.map(r=>r.rid)).size} races · ${ch.length} championship${ch.length>1?'s':''} · ${st.length} drivers`,val:ch.length>1?ch.length+' championships':(st[0]?st[0].d:''),body:()=>
+   `<h3>Overall</h3>${tbl(x.a)}`+(ch.length>1?ch.map(c=>`<h3>${esc(c.n)}<small>${new Set(c.b.map(r=>r.rid)).size} races</small></h3>${tbl(c.b)}`).join(''):'')}}))},
 
 Races(){const g=[...group(rows,r=>r.rid)].map(([k,a])=>({k,a,r:a[0]})).sort((p,q)=>q.r.date-p.r.date||q.r.Race.localeCompare(p.r.Race,undefined,{numeric:true}));
  return `<h2>Races</h2>`+accordion(g.map(x=>{const w=x.a.find(r=>r.win);return {rank:'',title:`${x.r.Season} · ${x.r.Round} · ${x.r.Race}`,sub:`${x.r['Race Name']} — ${x.r.Track} — ${fmtD(x.r.date)}`,val:w?w.Driver:'',body:()=>{
@@ -120,7 +129,9 @@ Tracks(){const g=sortBy([...group(rows,r=>r.Track)].map(([t,a])=>({t,a,n:new Set
   return tableL(['Class','Races'],c)}})))},
 
 Cars(){const g=sortBy([...group(rows,r=>r.Car)].map(([c,a])=>({c,a,n:a.length})),x=>x.n);
- return `<h2>Cars</h2>`+accordion(g.map(x=>({title:x.c,sub:[...new Set(x.a.map(r=>r.cls))].join(', '),val:x.n+' entries',body:()=>dl({'Drivers':new Set(x.a.map(r=>r.Driver)).size,'Races':new Set(x.a.map(r=>r.rid)).size,'Wins':cnt(x.a,r=>r.win),'Poles':cnt(x.a,r=>r.pole),'Fastest laps':cnt(x.a,r=>r.fl),'Podiums':cnt(x.a,r=>r.pod),'Points':sum(x.a,r=>r.pts)})})))}
+ return `<h2>Cars</h2>`+accordion(g.map(x=>({title:x.c,sub:[...new Set(x.a.map(r=>r.cls))].join(', '),val:x.n+' entries',body:()=>{
+  const d=sortBy([...group(x.a,r=>r.Driver)].map(([n,a])=>({n,r:a.length,w:cnt(a,r=>r.win),pl:cnt(a,r=>r.pole),f:cnt(a,r=>r.fl),p:cnt(a,r=>r.pod),pts:sum(a,r=>r.pts)})),y=>y.pts,y=>y.w);
+  return tableL(['Driver','Races','Wins','Poles','FL','Podiums','Points'],d.map(y=>[y.n,y.r,y.w,y.pl,y.f,y.p,y.pts]),1)}})))}
 };
 
 function route(){const h=(location.hash.slice(1)||'Home');const p=PAGES.find(x=>x.toLowerCase()==h.toLowerCase())||'Home';
