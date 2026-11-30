@@ -103,6 +103,7 @@ const sortBy=(a,...fs)=>a.slice().sort((x,y)=>{for(const f of fs){const d=f(y)-f
 const finAvg=a=>avg(a.filter(r=>r.fin!==null).map(r=>r.fin));
 const topKey=(arr,kf,rank)=>{const g=[...group(arr,kf)];g.sort((a,b)=>rank(b[1])-rank(a[1]));return g[0]};
 const standings=rs=>sortBy([...group(rs,r=>r.Driver)].map(([d,a])=>({d,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),p:cnt(a,r=>r.pod),pl:cnt(a,r=>r.pole),n:a.length})),x=>x.pts,x=>x.w,x=>x.p);
+const champsWon=d=>[...group(rows,r=>r.Season+'|'+(r['Race Name']||'Unnamed'))].filter(([k,b])=>standings(b)[0]?.d===d).length;
 const driverList=()=>sortBy([...group(rows,r=>r.Driver)].map(([d,a])=>({d,a,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),pl:cnt(a,r=>r.pole)})),x=>x.pts,x=>x.w);
 const raceGroups=rs=>[...group(rs,r=>r.rid)].map(([k,a])=>({k,a,r:a[0]})).sort((p,q)=>q.r.date-p.r.date||q.r.i-p.r.i);
 
@@ -162,8 +163,8 @@ function driverProfile(name){const a=rows.filter(r=>r.Driver==name);if(!a.length
  const cv=c=>c?`${c.c} (avg ${c.f.toFixed(2)})`:'–';
  const wr=w.slice().sort((p,q)=>p.date-q.date||p.i-q.i),ev=r=>`${r.Season} - ${r.Round} - ${r.Race}`;
  const last=a.slice().sort((p,q)=>p.date-q.date||p.i-q.i).slice(-10).map(r=>r.fin===null?'<b class="d">DNF</b>':`<b class="${r.win?'w':''}">${r.fin}</b>`).join('');
- return hero(name,[[pct(wins,n).replace('.0',''),'Win rate',`${wins} wins in ${n} races`],[pods,'Podiums',`${dnf} DNFs`],[poles,'Poles',`${pct(poles,elig.length)} pole rate`],[pts,'Points']],`<div style="margin-top:22px"><div class="st"><span>Last 10 races</span></div><div class="l10">${last}</div></div>`)
- +`<div class="wrap"><a class="back" href="#drivers">← All drivers</a><h2>Stats</h2><div style="max-width:780px">${kv([['Total points',pts],['Races',n],['Wins',wins],['Podiums',pods],['Poles',poles],['Fastest laps (FL)',fls],
+ return hero(name,[[pct(wins,n).replace('.0',''),'Win rate',`${wins} wins in ${n} races`],[pods,'Podiums',`${dnf} DNFs`],[poles,'Poles',`${pct(poles,elig.length)} pole rate`],[pts,'Points'],[champsWon(name),'Championships']],`<div style="margin-top:22px"><div class="st"><span>Last 10 races</span></div><div class="l10">${last}</div></div>`)
+ +`<div class="wrap"><a class="back" href="#drivers">← All drivers</a><h2>Stats</h2><div style="max-width:780px">${kv([['Total points',pts],['Championships won',champsWon(name)],['Races',n],['Wins',wins],['Podiums',pods],['Poles',poles],['Fastest laps (FL)',fls],
   ['Most driven car',used?`${used[0]} (${used[1].length} races)`:'–'],['Most wins (car)',cw?`${cw[0]} (${cw[1].length} wins)`:'–'],['Most wins (track)',tw?`${tw[0]} (${tw[1].length} wins)`:'–'],
   ['Best class',cv(cl[0]),'Average position, classes with 6+ races'],['Worst class',cv(cl.length>1?cl.at(-1):null),'Average position, classes with 6+ races'],
   ['First win',wr.length?ev(wr[0]):'–'],['Last win',wr.length?ev(wr.at(-1)):'–'],['Average position',af?af.toFixed(2):'–'],['Win rate',pct(wins,n)],['Pole rate',pct(poles,elig.length)],
