@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Race Tournament Stats</title>
+<title>WNC Stats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -44,12 +44,12 @@ td.r,th.r{text-align:right}
 .kv:last-child{border:0}.k{color:var(--mute)}.k small{display:block;font-size:12px}.kv .v{font:700 20px 'Saira Condensed',sans-serif;text-align:right}
 .err{background:var(--panel);border-left:3px solid var(--teal);padding:16px;border-radius:6px}
 </style></head><body>
-<header><div class="bar"><div class="logo"><i>/</i>Race Tournament</div>
+<header><div class="bar"><div class="logo"><i>/</i>WNC</div>
 <nav id="nav"></nav></div></header>
 <main id="app"><p>Loading results…</p></main>
 <script>
 // ====== SETTINGS (edit these) ======
-const CSV_FILE='results.csv', INTRO_FILE='intro.txt', SITE_TITLE='Race Tournament';
+const CSV_FILE='results.csv', INTRO_FILE='intro.txt', SITE_TITLE='WNC';
 // ===================================
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PAGES=['Home','Drivers','Seasons','Races','Tracks','Cars'];
