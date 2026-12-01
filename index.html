@@ -124,7 +124,7 @@ function achievements(d,a){const C=CHS(),won=C.filter(c=>c.st[0]?.d===d),w=a.fil
   A('Apex Predator','Win 80% or more of the races in a championship (4+ races)',C.filter(c=>c.nr>=4&&cnt(c.b,r=>r.Driver==d&&r.win)/c.nr>=.8).length),
   A('Race Winner','Win a race',w.length),
   A('Lights to Flag','Win a race from pole position',cnt(a,r=>r.pole&&r.win)),
-  A('Comeback King','Win a race after starting 10th or lower (reverse grid excluded)',cnt(a,r=>r.win&&ok(r)&&r.st!==null&&r.st>=10)),
+  A('Comeback King','Win a race after starting 6th or lower (reverse grid excluded)',cnt(a,r=>r.win&&ok(r)&&r.st!==null&&r.st>=6)),
   A('Fast Lane','Set 10 fastest laps',cnt(a,r=>r.fl),10,false),
   A('Podium Machine','Finish on the podium 25 times',cnt(a,r=>r.pod),25,false),
   A('Veteran','Start 50 races',a.length,50,false),
