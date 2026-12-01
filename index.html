@@ -70,6 +70,7 @@ h3{font:italic 700 20px 'Saira Condensed';text-transform:uppercase;color:var(--y
 .back{display:inline-block;color:var(--mute);text-decoration:none;margin-bottom:10px}.back:hover{color:var(--y)}
 .rdt{min-width:0}.rdt td b{display:block;font:700 18px/1.1 Rajdhani}.rdt td small{display:block;font-size:11px;color:var(--mute);white-space:nowrap}.rdt td.wn b{color:var(--y)}.rdt th,.rdt td{white-space:nowrap}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px}.ach{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--row);padding:10px 14px;opacity:.5}.ach.on{opacity:1;box-shadow:inset 3px 0 var(--y)}.ach b{font:italic 700 19px 'Saira Condensed';text-transform:uppercase;display:block}.ach small{color:var(--mute);font-size:13px;display:block;line-height:1.25}.ach span{font:italic 800 22px 'Saira Condensed';color:var(--mute)}.ach.on span{color:var(--y)}
+.stats-g{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.ach.stat{opacity:1}.ach.stat span{color:var(--ink);font-size:21px;line-height:1.1;text-align:right;max-width:55%}
 </style></head><body>
 <div class="top"><a class="logo" href="#home"><i>/</i><span id="brand"></span></a><nav id="nav"></nav></div>
 <div id="app"><p class="err">Loading results…</p></div>
@@ -124,12 +125,13 @@ function achievements(d,a){const C=CHS(),won=C.filter(c=>c.st[0]?.d===d),w=a.fil
   A('Apex Predator','Win 80% or more of the races in a championship (4+ races)',C.filter(c=>c.nr>=4&&cnt(c.b,r=>r.Driver==d&&r.win)/c.nr>=.8).length),
   A('Race Winner','Win a race',w.length),
   A('Lights to Flag','Win a race from pole position',cnt(a,r=>r.pole&&r.win)),
-  A('Comeback King','Win a race after starting 6th or lower (reverse grid excluded)',cnt(a,r=>r.win&&ok(r)&&r.st!==null&&r.st>=6)),
+  A('Comeback King','Win a race after starting 10th or lower (reverse grid excluded)',cnt(a,r=>r.win&&ok(r)&&r.st!==null&&r.st>=10)),
   A('Fast Lane','Set 10 fastest laps',cnt(a,r=>r.fl),10,false),
   A('Podium Machine','Finish on the podium 25 times',cnt(a,r=>r.pod),25,false),
   A('Veteran','Start 50 races',a.length,50,false),
   A('Class Act','Win races in 3 different classes',new Set(w.map(r=>r.cls)).size,3,false),
   A('Globetrotter','Win races at 5 different tracks',new Set(w.map(r=>r.Track)).size,5,false)]}
+const statGrid=l=>`<div class="achs stats-g">${l.map(([k,v,sub])=>`<div class="ach stat"><div><b>${esc(k)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><span>${esc(v)}</span></div>`).join('')}</div>`;
 const achGrid=l=>`<h2>Achievements<small>${l.filter(x=>x.v>=x.need).length} of ${l.length} earned</small></h2><div class="achs">${l.map(x=>{const e=x.v>=x.need;return `<div class="ach${e?' on':''}"><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div><span>${e?(x.rep&&x.v>1?'×'+x.v:'✓'):(x.need>1?x.v+'/'+x.need:'–')}</span></div>`}).join('')}</div>`;
 const driverList=()=>sortBy([...group(rows,r=>r.Driver)].map(([d,a])=>({d,a,pts:sum(a,r=>r.pts),w:cnt(a,r=>r.win),pl:cnt(a,r=>r.pole)})),x=>x.pts,x=>x.w);
 const raceGroups=rs=>[...group(rs,r=>r.rid)].map(([k,a])=>({k,a,r:a[0]})).sort((p,q)=>q.r.date-p.r.date||q.r.i-p.r.i);
@@ -191,11 +193,11 @@ function driverProfile(name){const a=rows.filter(r=>r.Driver==name);if(!a.length
  const wr=w.slice().sort((p,q)=>p.date-q.date||p.i-q.i),ev=r=>`${r.Season} - ${r.Round} - ${r.Race}`;
  const last=a.slice().sort((p,q)=>p.date-q.date||p.i-q.i).slice(-10).map(r=>r.fin===null?'<b class="d">DNF</b>':`<b class="${r.win?'w':''}">${r.fin}</b>`).join('');
  return hero(name,[[pct(wins,n).replace('.0',''),'Win rate',`${wins} wins in ${n} races`],[pods,'Podiums',`${dnf} DNFs`],[poles,'Poles',`${pct(poles,elig.length)} pole rate`],[pts,'Points']],`<div style="margin-top:22px"><div class="st"><span>Last 10 races</span></div><div class="l10">${last}</div></div>`)
- +`<div class="wrap"><a class="back" href="#drivers">← All drivers</a>${achGrid(achievements(name,a))}<h2>Stats</h2><div style="max-width:780px">${kv([['Total points',pts],['Races',n],['Wins',wins],['Podiums',pods],['Poles',poles],['Fastest laps (FL)',fls],
+ +`<div class="wrap"><a class="back" href="#drivers">← All drivers</a>${achGrid(achievements(name,a))}<h2>Stats</h2>${statGrid([['Total points',pts],['Races',n],['Wins',wins],['Podiums',pods],['Poles',poles],['Fastest laps (FL)',fls],
   ['Most driven car',used?`${used[0]} (${used[1].length} races)`:'–'],['Most wins (car)',cw?`${cw[0]} (${cw[1].length} wins)`:'–'],['Most wins (track)',tw?`${tw[0]} (${tw[1].length} wins)`:'–'],
   ['Best class',cv(cl[0]),'Average position, classes with 6+ races'],['Worst class',cv(cl.length>1?cl.at(-1):null),'Average position, classes with 6+ races'],
   ['First win',wr.length?ev(wr[0]):'–'],['Last win',wr.length?ev(wr.at(-1)):'–'],['Average position',af?af.toFixed(2):'–'],['Win rate',pct(wins,n)],['Pole rate',pct(poles,elig.length)],
-  ['Total penalties',pen],['Total point deductions',pen*10,'Penalties × 10']])}</div></div>`}
+  ['Total penalties',pen],['Total point deductions',pen*10,'Penalties × 10']])}</div>`}
 
 const standTbl=rs=>tableL(['Pos','Driver','Wins','Podiums','Poles','Points'],standings(rs).map((r,j)=>[j+1,r.d,r.w,r.p,r.pl,r.pts]),2);
 function roundTbl(rs){const rd=[...new Set(rs.slice().sort((p,q)=>p.date-q.date||p.i-q.i).map(r=>r.Round))],cell=new Map;
